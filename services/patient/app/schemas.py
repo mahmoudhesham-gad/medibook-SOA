@@ -1,9 +1,9 @@
 from typing import Annotated, Optional
-from dataclasses import dataclass
 
 from pydantic import (
     BaseModel,
     BeforeValidator,
+    ConfigDict,
     EmailStr,
     Field,
     StringConstraints,
@@ -19,27 +19,20 @@ class RegisterRequest(BaseModel):
     email: Annotated[EmailStr, BeforeValidator(_strip_lower)]
     phone: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^01\d{9}$")]
     password: Annotated[str, Field(min_length=6, max_length=128)]
-    insurance_plan_code: Optional[str]
+    insurance_plan_code: Optional[str] = None
+
 
 class LoginRequest(BaseModel):
     email: Annotated[EmailStr, BeforeValidator(_strip_lower)]
     password: Annotated[str, Field(min_length=6, max_length=128)]
 
-@dataclass(frozen=True)
-class PatientResponse:
+
+class PatientResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     patient_id: int
     name: str
     email: str
     phone: str
-    insurance_plan_code: Optional[str]
+    insurance_plan_code: Optional[str] = None
     completed_visits: int
-
-    def from_dict(data: dict) -> "PatientResponse":
-        return PatientResponse(
-            patient_id=data["patient_id"],
-            name=data["name"],
-            email=data["email"],
-            phone=data["phone"],
-            insurance_plan_code=data.get("insurance_plan_code"),
-            completed_visits=data["completed_visits"],
-        )
