@@ -1,11 +1,9 @@
 from flask import Blueprint, jsonify, request
 
 import services
-from errors import ValidationError
 from schemas import LoginRequest, RegisterRequest
 
 bp = Blueprint("patients", __name__, url_prefix="/api/patients")
-
 
 
 @bp.post("/register")
