@@ -11,7 +11,7 @@ A microservices-based medical appointment booking system.
 | _TBD_  | _TBD_ | `services/appointment` |
 | _TBD_  | _TBD_ | `services/billing` |
 | _TBD_  | _TBD_ | `services/notification`, `postman/` |
-| _TBD_  | _TBD_ | `webapp/` (JSP/Servlet frontend), `README.md` |
+| _Ahmed Reda_  | _20230019_ | `webapp/` (JSP/Servlet frontend), `README.md` |
 
 > Replace the rows above with the real team members, their student IDs, and
 > clearly assign one owner per area. Every folder should have exactly one owner.
