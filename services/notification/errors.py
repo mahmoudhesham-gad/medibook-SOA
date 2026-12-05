@@ -26,23 +26,30 @@ class ServiceUnavailableError(AppError):
 
 
 def register_error_handlers(app):
+
     @app.errorhandler(AppError)
     def handle_app_error(error):
         return jsonify({
-            "error": error.code,
-            "message": error.message
+            "error": {
+                "code": error.code,
+                "message": error.message
+            }
         }), error.status_code
 
     @app.errorhandler(404)
     def handle_not_found(error):
         return jsonify({
-            "error": "NOT_FOUND",
-            "message": "Resource not found"
+            "error": {
+                "code": "NOT_FOUND",
+                "message": "Resource not found"
+            }
         }), 404
 
     @app.errorhandler(500)
     def handle_internal_error(error):
         return jsonify({
-            "error": "INTERNAL_ERROR",
-            "message": "An unexpected error occurred"
+            "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "An unexpected error occurred"
+            }
         }), 500

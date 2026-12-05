@@ -84,3 +84,20 @@ def get_invoice(appointment_id):
         )
 
     return response.json()
+
+
+def get_appointment(appointment_id):
+    response = _get(
+        f"{Config.APPOINTMENT_URL}/api/appointments/{appointment_id}",
+        "Appointment"
+    )
+
+    if response.status_code == 404:
+        raise NotFoundError("Appointment not found")
+
+    if response.status_code != 200:
+        raise ServiceUnavailableError(
+            "Appointment service returned an error"
+        )
+
+    return response.json()

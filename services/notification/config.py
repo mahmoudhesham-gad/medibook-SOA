@@ -1,10 +1,14 @@
-
 import os
+from dotenv import load_dotenv
 
+load_dotenv()
 
 class Config:
     SERVICE_NAME = "notification"
     PORT = 5005
+
+    TEAM_NUMBER = 27
+    CLINIC_NAME = f"MediBook-{TEAM_NUMBER}"
 
     REQUEST_TIMEOUT = 3
 
@@ -14,8 +18,8 @@ class Config:
     BILLING_URL = os.getenv("BILLING_URL", "http://localhost:5003")
 
     SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        "mysql+pymysql://root:@localhost/clinic_system"
+    "DATABASE_URL",
+    "mysql+pymysql://root:@localhost/clinic_system"
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
