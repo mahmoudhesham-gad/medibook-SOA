@@ -1,5 +1,5 @@
-
-from flask import Flask, jsonify
+from routes import bp
+from flask import Flask, app, jsonify
 
 from config import Config
 from errors import register_error_handlers
@@ -15,7 +15,7 @@ def create_app(config_object=Config):
     migrate.init_app(app, db)
 
     register_error_handlers(app)
-
+    app.register_blueprint(bp)
     @app.get("/health")
     def health():
         return jsonify({
