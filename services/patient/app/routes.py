@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-import services
+from . import services
 from schemas import LoginRequest, RegisterRequest
 
 bp = Blueprint("patients", __name__, url_prefix="/api/patients")

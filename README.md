@@ -6,34 +6,13 @@ A microservices-based medical appointment booking system.
 
 | Member | ID | Owns |
 | ------ | -- | ---- |
-| _TBD_  | _TBD_ | `services/patient`, `database/schema.sql` |
-| _TBD_  | _TBD_ | `services/doctor` |
-| _TBD_  | _TBD_ | `services/appointment` |
-| _TBD_  | _TBD_ | `services/billing` |
-| _TBD_  | _TBD_ | `services/notification`, `postman/` |
-| _Ahmed Reda_  | _20230019_ | `webapp/` (JSP/Servlet frontend), `README.md` |
+| Mahmoud Hesham  | 20230602 | `services/patient`, `database/schema.sql` |
+| Ahmed Ashraf  | 20230002 | `services/doctor` |
+| Alaa Tarek  | 20230064 | `services/appointment` |
+| Yousef Hosni  | 20231210 | `services/billing` |
+| Mohamed Aladdin  | 20230346 | `services/notification`, `postman/` |
+| Ahmed Reda  | 20230019 | `webapp/` (JSP/Servlet frontend), `README.md` |
 
-> Replace the rows above with the real team members, their student IDs, and
-> clearly assign one owner per area. Every folder should have exactly one owner.
-
-## Architecture
-
-```
-          +-----------------+
-          |  webapp (JSP)   |
-          +--------+--------+
-                   | REST (JSON)
-   +---------------+----------------+
-   |               |                |
-patient         doctor         appointment
-service         service         service
-   |               |                |
-   +---------+-----+--------+-------+
-             |              |
-          billing      notification
-```
-
-All services share a single MySQL database (`clinic_system`) defined in `database/`.
 
 ## How to run
 

@@ -12,7 +12,7 @@ MYSQL_DUPLICATE_ENTRY = 1062
 
 def register_patient(req):
     if req.insurance_plan_code:
-        clients.get_plan(req.insurance_plan_code)  # 400 if unknown, 503 if down
+        clients.get_plan(req.insurance_plan_code)  
 
     patient = Patient(
         name=req.name,
