@@ -1,6 +1,7 @@
 from sqlalchemy import Enum, func, text
+from flask_sqlalchemy import SQLAlchemy
 
-from extensions import db
+db = SQLAlchemy()
 
 
 class Appointment(db.Model):

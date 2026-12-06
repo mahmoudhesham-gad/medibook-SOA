@@ -7,7 +7,7 @@ from errors import (
     ServiceUnavailableError,
     ValidationError,
 )
-from extensions import db
+from models import db
 from models import Appointment
 from schemas import AppointmentResponse
 

@@ -1,7 +1,7 @@
 from flask import request
 from flask_restful import Api, Resource
 
-import services
+from . import services
 from errors import build_error_response
 from schemas import AppointmentQuery, BookRequest
 
