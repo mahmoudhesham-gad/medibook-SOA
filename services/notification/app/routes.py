@@ -2,7 +2,7 @@
 from flask import Blueprint, jsonify, request
 from pydantic import ValidationError as PydanticValidationError
 
-import services
+from . import services
 from errors import ValidationError as AppValidationError
 from schemas import NotificationQuery, SendNotificationRequest
 

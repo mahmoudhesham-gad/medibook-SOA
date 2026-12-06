@@ -1,7 +1,7 @@
-
 from sqlalchemy import func
-from extensions import db
+from flask_sqlalchemy import SQLAlchemy
 
+db = SQLAlchemy()
 
 class Notification(db.Model):
     __tablename__ = "notification_log"

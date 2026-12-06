@@ -1,9 +1,8 @@
-
 import clients
 
 from config import Config
-from extensions import db
-from models import Notification
+from models import Notification, db
+
 
 
 def list_notifications(patient_id):

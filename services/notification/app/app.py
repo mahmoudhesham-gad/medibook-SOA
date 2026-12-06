@@ -3,7 +3,7 @@ from flask import Flask, app, jsonify
 
 from config import Config
 from errors import register_error_handlers
-from extensions import db, migrate
+from models import db
 
 
 def create_app(config_object=Config):
@@ -12,7 +12,6 @@ def create_app(config_object=Config):
     app.config.from_object(config_object)
 
     db.init_app(app)
-    migrate.init_app(app, db)
 
     register_error_handlers(app)
     app.register_blueprint(bp)

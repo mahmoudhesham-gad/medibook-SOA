@@ -18,8 +18,8 @@ class Config:
     BILLING_URL = os.getenv("BILLING_URL", "http://localhost:5003")
 
     SQLALCHEMY_DATABASE_URI = os.getenv(
-    "DATABASE_URL",
-    "mysql+pymysql://root:@localhost/clinic_system"
+    "SQLALCHEMY_DATABASE_URI",
+    "sqlite:///notifications.db"
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
