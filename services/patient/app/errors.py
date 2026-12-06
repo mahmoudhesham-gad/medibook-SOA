@@ -1,5 +1,8 @@
 from flask import jsonify
+from pydantic import ValidationError as PydanticValidationError
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import HTTPException
+
 
 
 class AppError(HTTPException):
@@ -45,15 +48,26 @@ class ServiceUnavailableError(AppError):
     name = "SERVICE_UNAVAILABLE"
 
 
+def _body(code, message):
+    return jsonify({"error": {"code": code, "message": message}})
+
+
 def register_error_handlers(app):
+    @app.errorhandler(PydanticValidationError)
+    def handle_validation(err):
+        msg = "; ".join(f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in err.errors())
+        return _body("VALIDATION_ERROR", msg), 400
+
+    @app.errorhandler(SQLAlchemyError)
+    def handle_db_down(err):
+        app.logger.error(err)
+        return _body("SERVICE_UNAVAILABLE", "Patient database is unavailable"), 503
+
     @app.errorhandler(HTTPException)
     def handle_http_exception(err: HTTPException):
-        return jsonify({
-            "error": {
-                "code": err.name,
-                "message": err.description
-            }
-        }), err.code
+        STATUS_CODES = {400: "VALIDATION_ERROR", 404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED", 415: "VALIDATION_ERROR"}
+        code = err.name if isinstance(err, AppError) else STATUS_CODES.get(err.code, "HTTP_ERROR")
+        return _body(code, err.description), err.code
 
     @app.errorhandler(Exception)
     def handle_unexpected_error(err: Exception):

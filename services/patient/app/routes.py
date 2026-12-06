@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from . import services
+import services
 from schemas import LoginRequest, RegisterRequest
 
 bp = Blueprint("patients", __name__, url_prefix="/api/patients")
@@ -8,13 +8,13 @@ bp = Blueprint("patients", __name__, url_prefix="/api/patients")
 
 @bp.post("/register")
 def register():
-    req = RegisterRequest.model_validate(request.get_json())
+    req = RegisterRequest.model_validate(request.get_json(silent=True))
     return jsonify(services.register_patient(req).model_dump()), 201
 
 
 @bp.post("/login")
 def login():
-    req = LoginRequest.model_validate(request.get_json())
+    req = LoginRequest.model_validate(request.get_json(silent=True))
     return jsonify(services.login_patient(req)), 200
 
 
