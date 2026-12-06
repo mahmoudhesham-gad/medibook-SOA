@@ -31,17 +31,17 @@ Each service is an independent Flask app. Repeat for every folder in `services/`
 cd services/patient
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python app.py          # default http://localhost:5001
+python app.py          
 ```
 
 Default ports:
 
 | Service       | Port |
 | ------------- | ---- |
-| patient       | 5001 |
+| patient       | 5004 |
 | doctor        | 5002 |
-| appointment   | 5003 |
-| billing       | 5004 |
+| appointment   | 5001 |
+| billing       | 5003 |
 | notification  | 5005 |
 
 Connection settings live in each service's `config.py` (overridable via
