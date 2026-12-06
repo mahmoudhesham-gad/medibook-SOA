@@ -1,4 +1,5 @@
 flask
+flask-sqlalchemy
 mysql-connector-python
 pydantic>=2
 python-dotenv
