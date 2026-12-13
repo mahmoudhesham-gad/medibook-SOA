@@ -12,13 +12,13 @@
         return;
     }
 
-    // Group slots by slot_date
     Map<String, List<JsonObject>> grouped = new LinkedHashMap<>();
     for (JsonElement el : slots) {
         JsonObject s = el.getAsJsonObject();
         String date = s.get("slot_date").getAsString();
         grouped.computeIfAbsent(date, k -> new ArrayList<>()).add(s);
     }
+    int doctorId = doctor.get("doctor_id").getAsInt();
 %>
 <!DOCTYPE html>
 <html>
@@ -27,7 +27,12 @@
     <style>
         body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; padding: 20px; }
         .date-box { border: 1px solid #ddd; padding: 15px; margin-top: 15px; border-radius: 5px; }
-        .slot-btn { display: inline-block; padding: 8px 14px; margin: 5px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: not-allowed; }
+        .slot-btn {
+            display: inline-block; padding: 8px 14px; margin: 5px;
+            background: #28a745; color: white; text-decoration: none;
+            border-radius: 4px; cursor: pointer;
+        }
+        .slot-btn:hover { background: #218838; }
     </style>
 </head>
 <body>
@@ -43,15 +48,14 @@
         <p>No available slots for this doctor.</p>
     <% } else {
         for (Map.Entry<String, List<JsonObject>> entry : grouped.entrySet()) { %>
-        <div class="date-box">
-            <h4>Date: <%= entry.getKey() %></h4>
-            <% for (JsonObject s : entry.getValue()) { %>
-                <!-- In Phase 2, change this button into a link/form pointing to quote?doctor_id=...&slot_id=... -->
-                <button class="slot-btn" title="Booking enabled in Phase 2">
-                    <%= s.get("start_time").getAsString() %>
-                </button>
-            <% } %>
-        </div>
+            <div class="date-box">
+                <h4>Date: <%= entry.getKey() %></h4>
+                <% for (JsonObject s : entry.getValue()) { %>
+                    <a class="slot-btn" href="quote?doctor_id=<%= doctorId %>&slot_id=<%= s.get("slot_id").getAsInt() %>">
+                        <%= s.get("start_time").getAsString() %>
+                    </a>
+                <% } %>
+            </div>
     <%  }
     } %>
 </body>
