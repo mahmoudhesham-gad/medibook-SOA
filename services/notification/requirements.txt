@@ -1,8 +1,7 @@
-Flask
-Flask-SQLAlchemy
-Flask-Migrate
+flask
+flask-sqlalchemy
 mysql-connector-python
-PyMySQL
 pydantic>=2
 python-dotenv
 requests
+
