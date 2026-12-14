@@ -1,4 +1,6 @@
 from flask import jsonify
+from sqlalchemy.exc import SQLAlchemyError
+from werkzeug.exceptions import HTTPException
 
 
 class AppError(Exception):
@@ -35,14 +37,28 @@ def register_error_handlers(app):
             }
         }), error.status_code
 
-    @app.errorhandler(404)
-    def handle_not_found(error):
+    @app.errorhandler(SQLAlchemyError)
+    def handle_db_error(error):
         return jsonify({
             "error": {
-                "code": "NOT_FOUND",
-                "message": "Resource not found"
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "Notification database is unavailable"
             }
-        }), 404
+        }), 503
+
+    @app.errorhandler(HTTPException)
+    def handle_http_exception(error):
+        codes = {
+            400: "VALIDATION_ERROR",
+            404: "NOT_FOUND",
+            405: "METHOD_NOT_ALLOWED",
+        }
+        return jsonify({
+            "error": {
+                "code": codes.get(error.code, "HTTP_ERROR"),
+                "message": error.description
+            }
+        }), error.code
 
     @app.errorhandler(500)
     def handle_internal_error(error):

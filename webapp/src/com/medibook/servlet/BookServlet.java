@@ -48,8 +48,7 @@ public class BookServlet extends HttpServlet {
             int doctorId = Integer.parseInt(doctorIdParam);
             int slotId = Integer.parseInt(slotIdParam);
 
-            // Replace Config.APPOINTMENT_URL with your exact constant name in Config.java if different
-            String appointmentBaseUrl = Config.APPOINTMENT_URL;
+            String appointmentBaseUrl = Config.APPOINTMENT_SERVICE_URL;
 
             JsonObject payload = new JsonObject();
             payload.addProperty("patient_id", patientId);

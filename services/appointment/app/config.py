@@ -11,7 +11,7 @@ load_dotenv()
 class Config:
     SERVICE_NAME = "appointment"
     PORT = int(os.getenv("PORT", "5001"))
-    TEAM_NUMBER = int(os.getenv("TEAM_NUMBER", "0"))
+    TEAM_NUMBER = int(os.getenv("TEAM_NUMBER", "27"))
 
     SQLALCHEMY_DATABASE_URI = os.getenv("SQLALCHEMY_DATABASE_URI", "sqlite:///appointments.db")
 

@@ -49,9 +49,8 @@ public class QuoteServlet extends HttpServlet {
             int doctorId = Integer.parseInt(doctorIdParam);
             int slotId = Integer.parseInt(slotIdParam);
 
-            // Replace Config.DOCTOR_URL / Config.BILLING_URL with your exact constant names in Config.java if different
-            String doctorBaseUrl = Config.DOCTOR_URL;
-            String billingBaseUrl = Config.BILLING_URL;
+            String doctorBaseUrl = Config.DOCTOR_SERVICE_URL;
+            String billingBaseUrl = Config.BILLING_SERVICE_URL;
 
             // 1. Fetch Doctor
             HttpRequest docReq = HttpRequest.newBuilder()

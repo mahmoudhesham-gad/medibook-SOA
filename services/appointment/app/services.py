@@ -227,3 +227,54 @@ def complete_appointment(appointment_id):
         pass
 
     return _appointment_dict(appointment)
+
+
+def reschedule_appointment(appointment_id, req):
+    appointment = db.session.get(Appointment, appointment_id)
+    if not appointment:
+        raise NotFoundError(f"Appointment {appointment_id} not found")
+    if appointment.status != "CONFIRMED":
+        raise ConflictError(
+            "Only CONFIRMED appointments can be rescheduled",
+            code="INVALID_STATUS",
+        )
+
+    old_slot_id = appointment.slot_id
+    new_slot = clients.get_slot(req.new_slot_id)
+    if new_slot["doctor_id"] != appointment.doctor_id:
+        raise ValidationError("The new slot must belong to the same doctor")
+
+    # Reserve the new slot first to avoid leaving the appointment without a slot.
+    clients.reserve_slot(req.new_slot_id)
+
+    try:
+        clients.release_slot(old_slot_id)
+    except Exception:
+        try:
+            clients.release_slot(req.new_slot_id)
+        except Exception:
+            pass
+        raise ServiceUnavailableError("Doctor service could not release the old slot")
+
+    try:
+        appointment.slot_id = req.new_slot_id
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        try:
+            clients.release_slot(req.new_slot_id)
+        except Exception:
+            pass
+        try:
+            clients.reserve_slot(old_slot_id)
+        except Exception:
+            pass
+        raise ServiceUnavailableError("Database operation failed")
+
+    try:
+        clients.send_notification(appointment.appointment_id, "RESCHEDULED")
+    except Exception:
+        # Notification failure does not undo an otherwise successful reschedule.
+        pass
+
+    return _appointment_dict(appointment)

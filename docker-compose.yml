@@ -1,0 +1,143 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: medibook-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: clinic_system
+      MYSQL_USER: clinic_user
+      MYSQL_PASSWORD: clinic_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/sample_data.sql:/docker-entrypoint-initdb.d/02-sample_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+
+  doctor:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_PATH: services/doctor
+    container_name: medibook-doctor
+    ports:
+      - "5002:5002"
+    environment:
+      PORT: 5002
+      TEAM_NUMBER: 27
+      SQLALCHEMY_DATABASE_URI: mysql+mysqlconnector://clinic_user:clinic_password@mysql:3306/clinic_system
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  billing:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_PATH: services/billing
+    container_name: medibook-billing
+    ports:
+      - "5003:5003"
+    environment:
+      PORT: 5003
+      TEAM_NUMBER: 27
+      SQLALCHEMY_DATABASE_URI: mysql+mysqlconnector://clinic_user:clinic_password@mysql:3306/clinic_system
+      DOCTOR_URL: http://doctor:5002
+      PATIENT_URL: http://patient:5004
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  patient:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_PATH: services/patient
+    container_name: medibook-patient
+    ports:
+      - "5004:5004"
+    environment:
+      PORT: 5004
+      TEAM_NUMBER: 27
+      SQLALCHEMY_DATABASE_URI: mysql+mysqlconnector://clinic_user:clinic_password@mysql:3306/clinic_system
+      BILLING_URL: http://billing:5003
+      APPOINTMENT_URL: http://appointment:5001
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  appointment:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_PATH: services/appointment
+    container_name: medibook-appointment
+    ports:
+      - "5001:5001"
+    environment:
+      PORT: 5001
+      TEAM_NUMBER: 27
+      SQLALCHEMY_DATABASE_URI: mysql+mysqlconnector://clinic_user:clinic_password@mysql:3306/clinic_system
+      DOCTOR_URL: http://doctor:5002
+      PATIENT_URL: http://patient:5004
+      BILLING_URL: http://billing:5003
+      NOTIFICATION_URL: http://notification:5005
+      REQUEST_TIMEOUT: 3
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  notification:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_PATH: services/notification
+    container_name: medibook-notification
+    ports:
+      - "5005:5005"
+    environment:
+      PORT: 5005
+      TEAM_NUMBER: 27
+      SQLALCHEMY_DATABASE_URI: mysql+mysqlconnector://clinic_user:clinic_password@mysql:3306/clinic_system
+      APPOINTMENT_URL: http://appointment:5001
+      PATIENT_URL: http://patient:5004
+      DOCTOR_URL: http://doctor:5002
+      BILLING_URL: http://billing:5003
+      REQUEST_TIMEOUT: 3
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  webapp:
+    build:
+      context: ./webapp
+      dockerfile: Dockerfile
+    container_name: medibook-webapp
+    ports:
+      - "8080:8080"
+    environment:
+      APPOINTMENT_URL: http://appointment:5001
+      DOCTOR_URL: http://doctor:5002
+      BILLING_URL: http://billing:5003
+      PATIENT_URL: http://patient:5004
+      NOTIFICATION_URL: http://notification:5005
+    depends_on:
+      - appointment
+      - doctor
+      - billing
+      - patient
+      - notification
+
+volumes:
+  mysql_data:

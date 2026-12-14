@@ -19,6 +19,10 @@ class BookRequest(BaseModel):
     reason: Reason
 
 
+class RescheduleRequest(BaseModel):
+    new_slot_id: PositiveInt
+
+
 class AppointmentQuery(BaseModel):
     patient_id: Optional[PositiveInt] = None
     doctor_id: Optional[PositiveInt] = None

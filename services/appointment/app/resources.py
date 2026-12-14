@@ -1,9 +1,9 @@
 from flask import request
 from flask_restful import Api, Resource
 
-from . import services
+import services
 from errors import build_error_response
-from schemas import AppointmentQuery, BookRequest
+from schemas import AppointmentQuery, BookRequest, RescheduleRequest
 
 
 class AppointmentApi(Api):
@@ -38,6 +38,12 @@ class CompleteResource(Resource):
         return services.complete_appointment(appointment_id), 200
 
 
+class RescheduleResource(Resource):
+    def put(self, appointment_id):
+        req = RescheduleRequest.model_validate(request.get_json(silent=True))
+        return services.reschedule_appointment(appointment_id, req), 200
+
+
 def register_resources(api):
     prefix = "/api/appointments"
     api.add_resource(BookResource, f"{prefix}/book")
@@ -45,3 +51,4 @@ def register_resources(api):
     api.add_resource(AppointmentResource, f"{prefix}/<int:appointment_id>")
     api.add_resource(CancelResource, f"{prefix}/<int:appointment_id>/cancel")
     api.add_resource(CompleteResource, f"{prefix}/<int:appointment_id>/complete")
+    api.add_resource(RescheduleResource, f"{prefix}/<int:appointment_id>/reschedule")

@@ -1,4 +1,4 @@
-CREATE DATABASE clinic_system;
+CREATE DATABASE IF NOT EXISTS clinic_system;
 
 USE clinic_system;
 -- Doctor & Schedule Service
@@ -36,8 +36,6 @@ patient_id INT NOT NULL,
 doctor_id INT NOT NULL,
 slot_id INT NOT NULL,
 reason VARCHAR(255),
-SOA Project: Clinic Appointment System
-Page 6 of 20
 status ENUM('CONFIRMED','CANCELLED','COMPLETED') NOT NULL DEFAULT
 'CONFIRMED',
 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -69,8 +67,7 @@ notification_id INT PRIMARY KEY AUTO_INCREMENT,
 appointment_id INT NOT NULL,
 patient_id INT NOT NULL,
 channel ENUM('EMAIL','SMS') NOT NULL,
-type VARCHAR(30) NOT NULL, -- CONFIRMED, CANCELLED,
-COMPLETED, ...
+type VARCHAR(30) NOT NULL, -- CONFIRMED, CANCELLED, COMPLETED, ...
 message TEXT NOT NULL,
 sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

@@ -1,5 +1,8 @@
 flask
+flask-sqlalchemy
 mysql-connector-python
 requests
 werkzeug
 pydantic>=2
+python-dotenv
+
