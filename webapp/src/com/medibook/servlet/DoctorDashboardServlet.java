@@ -41,7 +41,7 @@ public class DoctorDashboardServlet extends HttpServlet {
         try {
             // 1. Always fetch all doctors for the dropdown selector
             HttpRequest docReq = HttpRequest.newBuilder()
-                    .uri(URI.create(Config.DOCTOR_URL + "/api/doctors"))
+                    .uri(URI.create(Config.DOCTOR_SERVICE_URL + "/api/doctors"))
                     .timeout(Duration.ofSeconds(3))
                     .GET()
                     .build();
@@ -58,7 +58,7 @@ public class DoctorDashboardServlet extends HttpServlet {
             if (doctorIdParam != null && !doctorIdParam.isEmpty()
                     && dateParam != null && !dateParam.isEmpty()) {
                 int doctorId = Integer.parseInt(doctorIdParam);
-                String apptUrl = Config.APPOINTMENT_URL + "/api/appointments?doctor_id=" + doctorId + "&date=" + dateParam;
+                String apptUrl = Config.APPOINTMENT_SERVICE_URL + "/api/appointments?doctor_id=" + doctorId + "&date=" + dateParam;
 
                 HttpRequest apptReq = HttpRequest.newBuilder()
                         .uri(URI.create(apptUrl))
@@ -73,6 +73,43 @@ public class DoctorDashboardServlet extends HttpServlet {
                 }
 
                 JsonArray appointments = JsonParser.parseString(apptRes.body()).getAsJsonArray();
+                for (int i = 0; i < appointments.size(); i++) {
+                    JsonObject appt = appointments.get(i).getAsJsonObject();
+                    if (!appt.has("patient_name") && appt.has("patient_id")) {
+                        try {
+                            int pId = appt.get("patient_id").getAsInt();
+                            HttpRequest pReq = HttpRequest.newBuilder()
+                                    .uri(URI.create(Config.PATIENT_SERVICE_URL + "/api/patients/" + pId))
+                                    .timeout(Duration.ofSeconds(3))
+                                    .GET()
+                                    .build();
+                            HttpResponse<String> pRes = httpClient.send(pReq, HttpResponse.BodyHandlers.ofString());
+                            if (pRes.statusCode() == 200) {
+                                JsonObject pObj = JsonParser.parseString(pRes.body()).getAsJsonObject();
+                                if (pObj.has("name")) {
+                                    appt.addProperty("patient_name", pObj.get("name").getAsString());
+                                }
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                    if (!appt.has("start_time") && appt.has("slot_id")) {
+                        try {
+                            int sId = appt.get("slot_id").getAsInt();
+                            HttpRequest sReq = HttpRequest.newBuilder()
+                                    .uri(URI.create(Config.DOCTOR_SERVICE_URL + "/api/slots/" + sId))
+                                    .timeout(Duration.ofSeconds(3))
+                                    .GET()
+                                    .build();
+                            HttpResponse<String> sRes = httpClient.send(sReq, HttpResponse.BodyHandlers.ofString());
+                            if (sRes.statusCode() == 200) {
+                                JsonObject sObj = JsonParser.parseString(sRes.body()).getAsJsonObject();
+                                if (sObj.has("start_time")) {
+                                    appt.addProperty("start_time", sObj.get("start_time").getAsString());
+                                }
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                }
                 request.setAttribute("appointments", appointments);
                 request.setAttribute("selectedDoctorId", doctorId);
                 request.setAttribute("selectedDate", dateParam);
@@ -108,7 +145,7 @@ public class DoctorDashboardServlet extends HttpServlet {
 
         try {
             int appointmentId = Integer.parseInt(appointmentIdParam);
-            String completeUrl = Config.APPOINTMENT_URL + "/api/appointments/" + appointmentId + "/complete";
+            String completeUrl = Config.APPOINTMENT_SERVICE_URL + "/api/appointments/" + appointmentId + "/complete";
 
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(completeUrl))

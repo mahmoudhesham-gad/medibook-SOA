@@ -31,7 +31,8 @@
         <h2><%= Config.CLINIC_NAME %></h2>
         <div>
             Welcome, <strong><%= session.getAttribute("patient_name") %></strong> |
-            <!-- Phase 3 link placeholder: <a href="my-appointments">My Appointments</a> | -->
+            <a href="my-appointments">My Appointments</a> |
+            <a href="doctor-dashboard">Doctor Dashboard</a> |
             <a href="logout">Logout</a>
         </div>
     </header>

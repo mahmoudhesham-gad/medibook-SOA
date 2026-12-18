@@ -42,7 +42,7 @@ public class CancelServlet extends HttpServlet {
 
         try {
             int appointmentId = Integer.parseInt(appointmentIdParam);
-            String url = Config.APPOINTMENT_URL + "/api/appointments/" + appointmentId + "/cancel";
+            String url = Config.APPOINTMENT_SERVICE_URL + "/api/appointments/" + appointmentId + "/cancel";
 
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(url))

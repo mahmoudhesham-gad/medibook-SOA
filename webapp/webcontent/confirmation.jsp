@@ -40,5 +40,6 @@
     </div>
 
     <a href="doctors" class="btn">Back to Doctors</a>
+    <a href="my-appointments" class="btn" style="background:#28a745; margin-left:10px;">My Appointments</a>
 </body>
 </html>

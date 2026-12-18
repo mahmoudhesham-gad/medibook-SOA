@@ -17,6 +17,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 
 @WebServlet("/my-appointments")
 public class MyAppointmentsServlet extends HttpServlet {
@@ -38,8 +40,7 @@ public class MyAppointmentsServlet extends HttpServlet {
         int patientId = Integer.parseInt(session.getAttribute("patient_id").toString());
 
         try {
-            // Replace Config.PATIENT_URL with your exact constant name in Config.java if different
-            String url = Config.PATIENT_URL + "/api/patients/" + patientId + "/appointments";
+            String url = Config.PATIENT_SERVICE_URL + "/api/patients/" + patientId + "/appointments";
 
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(url))
@@ -59,8 +60,76 @@ public class MyAppointmentsServlet extends HttpServlet {
                     ? data.getAsJsonArray("appointments")
                     : new JsonArray();
 
+            Map<Integer, JsonArray> availableSlotsByDoctor = new HashMap<>();
+            for (int i = 0; i < appointments.size(); i++) {
+                JsonObject appt = appointments.get(i).getAsJsonObject();
+                int docId = appt.get("doctor_id").getAsInt();
+                int slotId = appt.get("slot_id").getAsInt();
+                int apptId = appt.get("appointment_id").getAsInt();
+
+                // Enrich doctor name
+                try {
+                    HttpRequest dReq = HttpRequest.newBuilder()
+                            .uri(URI.create(Config.DOCTOR_SERVICE_URL + "/api/doctors/" + docId))
+                            .timeout(Duration.ofSeconds(3))
+                            .GET()
+                            .build();
+                    HttpResponse<String> dRes = httpClient.send(dReq, HttpResponse.BodyHandlers.ofString());
+                    if (dRes.statusCode() == 200) {
+                        JsonObject dObj = JsonParser.parseString(dRes.body()).getAsJsonObject();
+                        if (dObj.has("name")) appt.addProperty("doctor_name", dObj.get("name").getAsString());
+                    }
+                } catch (Exception ignored) {}
+
+                // Enrich slot date & time
+                try {
+                    HttpRequest sReq = HttpRequest.newBuilder()
+                            .uri(URI.create(Config.DOCTOR_SERVICE_URL + "/api/slots/" + slotId))
+                            .timeout(Duration.ofSeconds(3))
+                            .GET()
+                            .build();
+                    HttpResponse<String> sRes = httpClient.send(sReq, HttpResponse.BodyHandlers.ofString());
+                    if (sRes.statusCode() == 200) {
+                        JsonObject sObj = JsonParser.parseString(sRes.body()).getAsJsonObject();
+                        if (sObj.has("slot_date")) appt.addProperty("slot_date", sObj.get("slot_date").getAsString());
+                        if (sObj.has("start_time")) appt.addProperty("start_time", sObj.get("start_time").getAsString());
+                    }
+                } catch (Exception ignored) {}
+
+                // Enrich invoice total
+                try {
+                    HttpRequest invReq = HttpRequest.newBuilder()
+                            .uri(URI.create(Config.BILLING_SERVICE_URL + "/api/billing/invoices/" + apptId))
+                            .timeout(Duration.ofSeconds(3))
+                            .GET()
+                            .build();
+                    HttpResponse<String> invRes = httpClient.send(invReq, HttpResponse.BodyHandlers.ofString());
+                    if (invRes.statusCode() == 200) {
+                        JsonObject invObj = JsonParser.parseString(invRes.body()).getAsJsonObject();
+                        if (invObj.has("total")) appt.addProperty("total", invObj.get("total").getAsDouble());
+                    }
+                } catch (Exception ignored) {}
+
+                // For CONFIRMED appointments, fetch available slots for the same doctor (F2 Reschedule)
+                if ("CONFIRMED".equalsIgnoreCase(appt.get("status").getAsString())
+                        && !availableSlotsByDoctor.containsKey(docId)) {
+                    try {
+                        HttpRequest slotsReq = HttpRequest.newBuilder()
+                                .uri(URI.create(Config.DOCTOR_SERVICE_URL + "/api/doctors/" + docId + "/slots"))
+                                .timeout(Duration.ofSeconds(3))
+                                .GET()
+                                .build();
+                        HttpResponse<String> slotsRes = httpClient.send(slotsReq, HttpResponse.BodyHandlers.ofString());
+                        if (slotsRes.statusCode() == 200) {
+                            availableSlotsByDoctor.put(docId, JsonParser.parseString(slotsRes.body()).getAsJsonArray());
+                        }
+                    } catch (Exception ignored) {}
+                }
+            }
+
             request.setAttribute("profile", data);
             request.setAttribute("appointments", appointments);
+            request.setAttribute("availableSlotsByDoctor", availableSlotsByDoctor);
             request.getRequestDispatcher("my-appointments.jsp").forward(request, response);
 
         } catch (IOException | InterruptedException e) {

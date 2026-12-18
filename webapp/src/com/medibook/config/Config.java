@@ -8,6 +8,7 @@ public class Config {
 
     public static final int TEAM_NUMBER = 27;
     public static final String CLINIC_NAME = "MediBook-" + TEAM_NUMBER;
+    public static final int LOYALTY_THRESHOLD = 3 + (TEAM_NUMBER % 3);
 
     // Microservice Base URLs (overridable via environment variables for Docker)
     public static final String APPOINTMENT_SERVICE_URL  = env("APPOINTMENT_URL", "http://localhost:5001");
